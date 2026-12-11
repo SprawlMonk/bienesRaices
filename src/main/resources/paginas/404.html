@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Página No Encontrada</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/bootstrap/css/bootstrap.min.css}" href="/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/iconos/bootstrap-icons.css}" href="/iconos/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/tema/mitema.css}" href="/tema/mitema.css">
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center bg-dark text-white">
+
+    <div class="container text-center py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="p-5 rounded-4 bg-light text-dark shadow-lg">
+                    <div class="display-1 text-warning fw-bold mb-3">
+                        <i class="bi bi-geo-alt-fill"></i> 404
+                    </div>
+                    <h2 class="fw-bold mb-3" th:text="${error != null ? error : 'Página No Encontrada'}">Página No Encontrada</h2>
+                    <p class="lead text-muted mb-4" th:text="${message != null ? message : 'El enlace solicitado no existe o la propiedad/página fue reubicada.'}">
+                        El enlace solicitado no existe o la propiedad/página fue reubicada.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a th:href="@{/}" class="btn btn-primary btn-lg px-4">
+                            <i class="bi bi-house-door-fill me-2"></i>Volver al Inicio
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/bootstrap/js/bootstrap.bundle.min.js}" src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

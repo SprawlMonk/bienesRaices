@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qro Bienes Raíces</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/bootstrap/css/bootstrap.min.css}" href="/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/iconos/bootstrap-icons.css}" href="/iconos/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/tema/mitema.css}" href="/tema/mitema.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Header / Navigation Menu -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" th:href="@{/}">Qro B&amp;R</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                            <a class="nav-link" th:href="@{/usuarios}">Usuarios (Admin)</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                            <a class="nav-link" th:href="@{/compra}">Compra</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                            <a class="nav-link" th:href="@{/venta}">Venta</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR', 'COMPRADOR')">
+                            <a class="nav-link" th:href="@{/busqueda}">Búsqueda</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                            <a class="nav-link" th:href="@{/reportes}">Reportes</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                        <li class="nav-item text-light me-3" sec:authorize="isAuthenticated()">
+                            <span class="badge bg-primary">
+                                <i class="bi bi-person-circle me-1"></i>
+                                <span sec:authentication="name">Usuario</span>
+                            </span>
+                        </li>
+                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <form th:action="@{/auth/logout}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a th:href="@{/login}" class="btn btn-outline-light btn-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow-1 py-4">
+        <div class="container text-white">
+            <p>Inicio ...</p>
+            <h1 th:text="${message}"></h1>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-auto">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Qro Bienes Raíces. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/bootstrap/js/bootstrap.bundle.min.js}" src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

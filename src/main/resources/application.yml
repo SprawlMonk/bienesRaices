@@ -1,0 +1,67 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: bienesRaices
+
+  # Configuración de Base de Datos MariaDB con variables de entorno
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/real_state?useSSL=false&serverTimezone=UTC}
+    driver-class-name: org.mariadb.jdbc.Driver
+    username: ${DB_USERNAME:admin}
+    password: ${DB_PASSWORD:password}
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 5
+
+  # Configuración de JPA / Hibernate
+  jpa:
+    database-platform: org.hibernate.dialect.MariaDBDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: false
+
+  # Inicialización SQL
+  sql:
+    init:
+      mode: never
+
+  # Configuración de Thymeleaf
+  thymeleaf:
+    prefix: classpath:/paginas/
+    suffix: .html
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+
+  # Credenciales por defecto para fallback
+  security:
+    user:
+      name: ${DEFAULT_USER_NAME:user}
+      password: ${DEFAULT_USER_PASSWORD:password}
+
+# Configuración JWT y Cookies
+jwt:
+  # Clave secreta configurable por variable de entorno (mínimo 256 bits para HMAC-SHA256)
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  access-token-expiration: ${JWT_ACCESS_EXPIRATION:900000}        # 15 minutos (en milisegundos)
+  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800000}   # 7 días (en milisegundos)
+  access-cookie-name: ${JWT_ACCESS_COOKIE:ACCESS_TOKEN}
+  refresh-cookie-name: ${JWT_REFRESH_COOKIE:REFRESH_TOKEN}
+  cookie-secure: ${JWT_COOKIE_SECURE:false}                       # En producción establecer a true
+  cookie-same-site: ${JWT_COOKIE_SAMESITE:Lax}
+
+# Configuración de Logging con SLF4J / Logback
+logging:
+  level:
+    root: INFO
+    qro.core.bienesRaices: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

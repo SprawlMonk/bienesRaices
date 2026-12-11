@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      lang="es">
+<head th:replace="~{plantillas/plantilla:: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{plantillas/plantilla:: header}"></header>
+
+<main class="flex-grow-1 py-4">
+    <div class="container">
+        <!-- Page Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4 text-white">
+            <h2 class="fw-bold"><i class="bi bi-search me-2"></i>Gestión de Búsquedas de Propiedades</h2>
+            <a th:if="${modoEdicion}" th:href="@{/busqueda}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Nueva Búsqueda
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${mensajeExito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${mensajeError}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Form Card (Create / Edit) -->
+            <div class="col-lg-4 col-md-12">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="card-title mb-0 fw-semibold">
+                            <i th:class="${modoEdicion} ? 'bi bi-pencil-square me-2' : 'bi bi-search-heart-fill me-2'"></i>
+                            <span th:text="${modoEdicion} ? 'Editar Criterio de Búsqueda' : 'Nueva Búsqueda de Propiedad'">Nueva Búsqueda de Propiedad</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/busqueda/guardar}" th:object="${busqueda}" method="post">
+                            <input type="hidden" th:field="*{busquedaId}" />
+
+                            <div class="mb-3">
+                                <label for="usuarioId" class="form-label fw-semibold">Usuario / Interesado:</label>
+                                <select class="form-select" id="usuarioId" th:field="*{usuarioId}">
+                                    <option value="">-- Seleccione un usuario --</option>
+                                    <option th:each="u : ${usuarios}" th:value="${u.usuarioId}" th:text="${u.nombre + ' (' + u.email + ')'}"></option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="tipoPropiedad" class="form-label fw-semibold">Tipo de Propiedad Deseada:</label>
+                                <select class="form-select" id="tipoPropiedad" th:field="*{tipoPropiedad}"
+                                        th:classappend="${#fields.hasErrors('tipoPropiedad')} ? 'is-invalid' : ''" required>
+                                    <option value="">-- Seleccione tipo deseado --</option>
+                                    <option value="casa">Casa</option>
+                                    <option value="departamento">Departamento</option>
+                                    <option value="terreno">Terreno</option>
+                                    <option value="oficina">Oficina</option>
+                                    <option value="local">Local Comercial</option>
+                                    <option value="quinta">Quinta</option>
+                                </select>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('tipoPropiedad')}" th:errors="*{tipoPropiedad}"></div>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label for="precioMin" class="form-label fw-semibold">Precio Mínimo ($):</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" step="0.01" class="form-control" id="precioMin" th:field="*{precioMin}"
+                                               th:classappend="${#fields.hasErrors('precioMin')} ? 'is-invalid' : ''"
+                                               placeholder="0.00" required>
+                                    </div>
+                                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('precioMin')}" th:errors="*{precioMin}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="precioMax" class="form-label fw-semibold">Precio Máximo ($):</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" step="0.01" class="form-control" id="precioMax" th:field="*{precioMax}"
+                                               th:classappend="${#fields.hasErrors('precioMax')} ? 'is-invalid' : ''"
+                                               placeholder="0.00" required>
+                                    </div>
+                                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('precioMax')}" th:errors="*{precioMax}"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="ubicacion" class="form-label fw-semibold">Ubicación de Interés:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                    <input type="text" class="form-control" id="ubicacion" th:field="*{ubicacion}"
+                                           th:classappend="${#fields.hasErrors('ubicacion')} ? 'is-invalid' : ''"
+                                           placeholder="Ej. Querétaro, Guadalajara..." required>
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('ubicacion')}" th:errors="*{ubicacion}"></div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                <a th:if="${modoEdicion}" th:href="@{/busqueda}" class="btn btn-secondary me-md-2">
+                                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <span th:text="${modoEdicion} ? 'Actualizar' : 'Guardar Búsqueda'">Guardar Búsqueda</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card (List) -->
+            <div class="col-lg-8 col-md-12">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 fw-semibold">
+                            <i class="bi bi-list-check me-2"></i>Criterios de Búsqueda Registrados
+                        </h5>
+                        <span class="badge bg-primary fs-6" th:text="${busquedas != null ? busquedas.size() : 0} + ' búsquedas'">0 búsquedas</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Search Form -->
+                        <form th:action="@{/busqueda}" method="get" class="row g-2 mb-3">
+                            <div class="col-sm-8">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" name="buscar" th:value="${buscar}" class="form-control" placeholder="Filtrar por tipo o ubicación...">
+                                </div>
+                            </div>
+                            <div class="col-sm-4 d-flex gap-2">
+                                <button type="submit" class="btn btn-outline-primary flex-grow-1">
+                                    <i class="bi bi-search me-1"></i>Buscar
+                                </button>
+                                <a th:if="${buscar != null and !buscar.isEmpty()}" th:href="@{/busqueda}" class="btn btn-outline-secondary" title="Limpiar filtro">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </a>
+                            </div>
+                        </form>
+
+                        <!-- Searches Table -->
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col" style="width: 5%;">ID</th>
+                                        <th scope="col" style="width: 25%;">Usuario</th>
+                                        <th scope="col" style="width: 15%;">Tipo Propiedad</th>
+                                        <th scope="col" style="width: 20%;">Rango de Precio</th>
+                                        <th scope="col" style="width: 20%;">Ubicación</th>
+                                        <th scope="col" class="text-center" style="width: 15%;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="b : ${busquedas}">
+                                        <td class="fw-bold" th:text="${b.busquedaId}">1</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
+                                                     style="width: 32px; height: 32px; font-size: 13px;">
+                                                    <i class="bi bi-person-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold" th:text="${b.usuario != null ? b.usuario.nombre : 'Sin asignar'}">Usuario</div>
+                                                    <small class="text-muted" th:if="${b.usuario != null}" th:text="${b.usuario.email}">email@email.com</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info text-dark text-capitalize" th:text="${b.tipoPropiedad != null ? b.tipoPropiedad : 'Cualquiera'}">casa</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-success fw-bold"
+                                                  th:text="'$' + ${#numbers.formatDecimal(b.precioMin != null ? b.precioMin : 0, 1, 'COMMA', 2, 'POINT')} + ' - $' + ${#numbers.formatDecimal(b.precioMax != null ? b.precioMax : 0, 1, 'COMMA', 2, 'POINT')}">
+                                                $1,000,000.00 - $3,000,000.00
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small><i class="bi bi-geo-alt text-muted me-1"></i><span th:text="${b.ubicacion}">Guadalajara</span></small>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a th:href="@{/busqueda/editar/{id}(id=${b.busquedaId})}"
+                                                   class="btn btn-warning text-dark" title="Editar">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                                <a th:href="@{/busqueda/eliminar/{id}(id=${b.busquedaId})}"
+                                                   class="btn btn-danger" title="Eliminar"
+                                                   onclick="return confirm('¿Está seguro de que desea eliminar este registro de búsqueda?');">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${busquedas == null or #lists.isEmpty(busquedas)}">
+                                        <td colspan="6" class="text-center py-4 text-muted">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No se encontraron búsquedas registradas.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{plantillas/plantilla::footer}"></footer>
+<script th:src="@{/bootstrap/js/bootstrap.bundle.min.js}" src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

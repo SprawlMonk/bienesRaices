@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+<head th:replace="~{plantillas/plantilla:: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{plantillas/plantilla:: header}"></header>
+
+<main class="flex-grow-1 py-4">
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="p-5 mb-5 rounded-4 bg-dark bg-opacity-75 text-white shadow-lg border border-light border-opacity-10 position-relative overflow-hidden">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-3 rounded-pill bg-primary bg-opacity-25 border border-primary border-opacity-50 text-light small">
+                        <i class="bi bi-building-check text-warning"></i>
+                        <span>Plataforma Inmobiliaria Empresarial &bull; Querétaro</span>
+                    </div>
+                    <h1 class="display-4 fw-bold mb-3">Qro Bienes Raíces</h1>
+                    <p class="lead text-light text-opacity-75 mb-4">
+                        Sistema integral para la administración inmobiliaria, gestión centralizada de propiedades,
+                        control de operaciones de compra/venta, seguimiento de clientes y analítica predictiva del mercado.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a th:href="@{/venta}" class="btn btn-primary btn-lg px-4 shadow-sm" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                            <i class="bi bi-house-door-fill me-2"></i>Explorar Propiedades
+                        </a>
+                        <a th:href="@{/reportes}" class="btn btn-outline-light btn-lg px-4" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                            <i class="bi bi-graph-up-arrow me-2"></i>Ver Reportes & Métricas
+                        </a>
+                        <a th:href="@{/busqueda}" class="btn btn-outline-info btn-lg px-4" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR', 'COMPRADOR')">
+                            <i class="bi bi-search me-2"></i>Búsqueda Avanzada
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center d-none d-lg-block">
+                    <div class="p-4 bg-white bg-opacity-10 rounded-circle d-inline-block shadow">
+                        <i class="bi bi-buildings-fill text-warning display-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicadores Rápidos / Quick Metrics -->
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-md-3">
+                <div class="card bg-white bg-opacity-10 border-0 text-white shadow-sm h-100 card-hover backdrop-blur">
+                    <div class="card-body text-center p-3">
+                        <div class="fs-1 text-warning mb-1"><i class="bi bi-people-fill"></i></div>
+                        <h3 class="fw-bold mb-0" th:text="${totalUsuarios != null ? totalUsuarios : 0}">0</h3>
+                        <span class="small text-light text-opacity-75">Usuarios y Clientes</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card bg-white bg-opacity-10 border-0 text-white shadow-sm h-100 card-hover backdrop-blur">
+                    <div class="card-body text-center p-3">
+                        <div class="fs-1 text-info mb-1"><i class="bi bi-houses-fill"></i></div>
+                        <h3 class="fw-bold mb-0" th:text="${totalPropiedades != null ? totalPropiedades : 0}">0</h3>
+                        <span class="small text-light text-opacity-75">Propiedades en Catálogo</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card bg-white bg-opacity-10 border-0 text-white shadow-sm h-100 card-hover backdrop-blur">
+                    <div class="card-body text-center p-3">
+                        <div class="fs-1 text-success mb-1"><i class="bi bi-cash-coin"></i></div>
+                        <h3 class="fw-bold mb-0" th:text="${totalTransacciones != null ? totalTransacciones : 0}">0</h3>
+                        <span class="small text-light text-opacity-75">Transacciones Concretadas</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card bg-white bg-opacity-10 border-0 text-white shadow-sm h-100 card-hover backdrop-blur">
+                    <div class="card-body text-center p-3">
+                        <div class="fs-1 text-danger mb-1"><i class="bi bi-search-heart"></i></div>
+                        <h3 class="fw-bold mb-0" th:text="${totalBusquedas != null ? totalBusquedas : 0}">0</h3>
+                        <span class="small text-light text-opacity-75">Criterios de Búsqueda</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Descripción del Proyecto y Objetivos -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100 bg-white">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="bg-primary text-white rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                                <i class="bi bi-info-circle-fill fs-5"></i>
+                            </span>
+                            <h4 class="card-title fw-bold text-dark mb-0">Acerca del Proyecto</h4>
+                        </div>
+                        <p class="text-muted">
+                            <strong>Qro Bienes Raíces</strong> es una solución digital diseñada para optimizar y agilizar todas las operaciones del ciclo inmobiliario comercial y residencial.
+                        </p>
+                        <p class="text-muted">
+                            Permite la administración transparente de propiedades disponibles para venta o renta, vinculación ágil entre compradores y vendedores, trazabilidad total de transacciones financieras y análisis de demanda mediante consultas avanzadas.
+                        </p>
+                        <ul class="list-unstyled text-secondary small mb-0">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Automatización de flujos de alta, edición y baja de datos (CRUD).</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Validaciones de negocio y de integridad en tiempo real.</li>
+                            <li class="mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i>Generación de reportes analíticos de mercado y rentabilidad.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100 bg-white">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="bg-success text-white rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                                <i class="bi bi-gear-fill fs-5"></i>
+                            </span>
+                            <h4 class="card-title fw-bold text-dark mb-0">Arquitectura y Tecnología</h4>
+                        </div>
+                        <p class="text-muted">
+                            Desarrollado bajo una arquitectura limpia en capas (MVC) siguiendo los estándares de la industria para aplicaciones web robustas y escalables:
+                        </p>
+                        <div class="row g-2 text-center pt-2">
+                            <div class="col-6 col-sm-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <i class="bi bi-cpu text-primary d-block fs-4"></i>
+                                    <small class="fw-bold text-dark">Spring Boot 3</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <i class="bi bi-database text-success d-block fs-4"></i>
+                                    <small class="fw-bold text-dark">Spring Data JPA</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <i class="bi bi-code-slash text-danger d-block fs-4"></i>
+                                    <small class="fw-bold text-dark">Thymeleaf</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <i class="bi bi-bootstrap text-purple d-block fs-4 text-primary"></i>
+                                    <small class="fw-bold text-dark">Bootstrap 5</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <i class="bi bi-shield-check text-warning d-block fs-4"></i>
+                                    <small class="fw-bold text-dark">Bean Validation</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4">
+                                <div class="p-2 border rounded bg-light">
+                                    <i class="bi bi-server text-info d-block fs-4"></i>
+                                    <small class="fw-bold text-dark">H2 Database</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Módulos del Sistema -->
+        <div class="mb-5">
+            <div class="text-center text-white mb-4">
+                <h2 class="fw-bold mb-2">Módulos del Sistema</h2>
+                <p class="text-white-50">Accede directamente a cada una de las funcionalidades principales de la plataforma</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Módulo 1: Usuarios -->
+                <div class="col-md-6 col-lg-4" sec:authorize="hasRole('ADMIN')">
+                    <div class="card h-100 border-0 shadow card-hover">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                                    <i class="bi bi-person-circle fs-3"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-0 text-dark">Gestión de Usuarios</h5>
+                                    <small class="text-muted">Módulo de Clientes y Agentes</small>
+                                </div>
+                            </div>
+                            <p class="card-text text-muted flex-grow-1">
+                                Control y registro completo de usuarios, compradores y propietarios con validación de correo electrónico, búsqueda por nombre y edición de perfiles.
+                            </p>
+                            <a th:href="@{/usuarios}" class="btn btn-outline-primary mt-3 w-100">
+                                <i class="bi bi-arrow-right-circle me-1"></i>Ir a Usuarios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 2: Venta -->
+                <div class="col-md-6 col-lg-4" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                    <div class="card h-100 border-0 shadow card-hover">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="bg-success bg-opacity-10 text-success rounded-3 p-3 me-3">
+                                    <i class="bi bi-house-door fs-3"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-0 text-dark">Venta de Propiedades</h5>
+                                    <small class="text-muted">Catálogo e Inventario</small>
+                                </div>
+                            </div>
+                            <p class="card-text text-muted flex-grow-1">
+                                Administración del catálogo de inmuebles: casas, departamentos, terrenos y locales. Registro de precios, características, ubicaciones y control de disponibilidad.
+                            </p>
+                            <a th:href="@{/venta}" class="btn btn-outline-success mt-3 w-100">
+                                <i class="bi bi-arrow-right-circle me-1"></i>Ir a Venta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 3: Compra -->
+                <div class="col-md-6 col-lg-4" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                    <div class="card h-100 border-0 shadow card-hover">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="bg-warning bg-opacity-10 text-dark rounded-3 p-3 me-3">
+                                    <i class="bi bi-receipt fs-3"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-0 text-dark">Compra y Transacciones</h5>
+                                    <small class="text-muted">Registro de Operaciones</small>
+                                </div>
+                            </div>
+                            <p class="card-text text-muted flex-grow-1">
+                                Seguimiento puntual de compras concretadas, vinculando propiedades vendidas con sus respectivos compradores y registrando el precio final negociado.
+                            </p>
+                            <a th:href="@{/compra}" class="btn btn-outline-warning text-dark mt-3 w-100">
+                                <i class="bi bi-arrow-right-circle me-1"></i>Ir a Compra
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 4: Búsqueda -->
+                <div class="col-md-6 col-lg-6" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR', 'COMPRADOR')">
+                    <div class="card h-100 border-0 shadow card-hover">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="bg-info bg-opacity-10 text-info rounded-3 p-3 me-3">
+                                    <i class="bi bi-search fs-3"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-0 text-dark">Búsqueda Personalizada</h5>
+                                    <small class="text-muted">Criterios y Preferencias de Clientes</small>
+                                </div>
+                            </div>
+                            <p class="card-text text-muted flex-grow-1">
+                                Registro de intereses de compra por ubicación, rango de precios (mínimo y máximo) y tipo de inmueble para facilitar el emparejamiento con el catálogo disponible.
+                            </p>
+                            <a th:href="@{/busqueda}" class="btn btn-outline-info mt-3 w-100">
+                                <i class="bi bi-arrow-right-circle me-1"></i>Ir a Búsqueda
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo 5: Reportes -->
+                <div class="col-md-12 col-lg-6" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                    <div class="card h-100 border-0 shadow card-hover">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 me-3">
+                                    <i class="bi bi-pie-chart-fill fs-3"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-0 text-dark">Consultas y Reportes</h5>
+                                    <small class="text-muted">Analítica de Negocio</small>
+                                </div>
+                            </div>
+                            <p class="card-text text-muted flex-grow-1">
+                                Menú interactivo con 4 consultas clave a la base de datos: propiedades más buscadas, operaciones vendidas más rápido, inmuebles con más tiempo y preferencias en renta.
+                            </p>
+                            <a th:href="@{/reportes}" class="btn btn-outline-danger mt-3 w-100">
+                                <i class="bi bi-arrow-right-circle me-1"></i>Ir a Reportes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action Banner -->
+        <div class="p-4 p-md-5 rounded-4 bg-primary text-white text-center shadow-lg border-0">
+            <h3 class="fw-bold mb-3">¿Listo para gestionar el inventario inmobiliario?</h3>
+            <p class="lead mb-4 text-white-50">Explora todos los módulos del sistema o revisa los reportes estadísticos para tomar decisiones informadas.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a th:href="@{/usuarios}" class="btn btn-light btn-lg px-4 fw-semibold text-primary" sec:authorize="hasRole('ADMIN')">
+                    <i class="bi bi-person-plus-fill me-2"></i>Gestionar Usuarios
+                </a>
+                <a th:href="@{/venta}" class="btn btn-outline-light btn-lg px-4" sec:authorize="hasAnyRole('ADMIN', 'USER', 'VENDEDOR')">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Publicar Propiedad
+                </a>
+                <a th:href="@{/busqueda}" class="btn btn-warning btn-lg px-4 text-dark" sec:authorize="hasRole('COMPRADOR')">
+                    <i class="bi bi-search me-2"></i>Buscar Inmuebles
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{plantillas/plantilla::footer}"></footer>
+</body>
+</html>

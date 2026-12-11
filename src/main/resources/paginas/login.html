@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Qro Bienes Raíces</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/bootstrap/css/bootstrap.min.css}" href="/bootstrap/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/iconos/bootstrap-icons.css}" href="/iconos/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/tema/mitema.css}" href="/tema/mitema.css">
+    <style>
+        .login-card {
+            max-width: 450px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center bg-dark py-5">
+
+    <div class="container d-flex justify-content-center">
+        <div class="card login-card shadow-lg border-0 rounded-4 bg-light">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+                        <i class="bi bi-shield-lock-fill fs-1"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Qro Bienes Raíces</h3>
+                    <p class="text-muted small">Ingrese sus credenciales para acceder a la plataforma</p>
+                </div>
+
+                <!-- Mensaje de error -->
+                <div th:if="${error}" class="alert alert-danger d-flex align-items-center alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                    <div th:text="${error}">Usuario o contraseña incorrectos.</div>
+                </div>
+
+                <!-- Mensaje de cierre de sesión o informativo -->
+                <div th:if="${mensaje}" class="alert alert-success d-flex align-items-center alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                    <div th:text="${mensaje}">Ha cerrado sesión correctamente.</div>
+                </div>
+
+                <!-- Formulario de inicio de sesión -->
+                <form th:action="@{/login}" th:object="${loginRequest}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold text-secondary">
+                            <i class="bi bi-person me-1"></i>Usuario o Correo Electrónico
+                        </label>
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               th:field="*{username}"
+                               class="form-control form-control-lg"
+                               placeholder="Ej: user o admin"
+                               required
+                               autofocus />
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold text-secondary">
+                            <i class="bi bi-key me-1"></i>Contraseña
+                        </label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               th:field="*{password}"
+                               class="form-control form-control-lg"
+                               placeholder="••••••••"
+                               required />
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg fw-semibold shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center text-muted small">
+                    <p class="mb-1 fw-semibold text-secondary">Credenciales de prueba:</p>
+                    <span class="badge bg-secondary me-1">Admin: user / password</span>
+                    <span class="badge bg-secondary">Vendedor: Juan Perez / password123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/bootstrap/js/bootstrap.bundle.min.js}" src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      lang="es">
+<head th:replace="~{plantillas/plantilla:: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{plantillas/plantilla:: header}"></header>
+
+<main class="flex-grow-1 py-4">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 text-white">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow me-2"></i>Panel de Consultas y Reportes</h2>
+                <p class="text-white-50 mb-0">Analítica inmobiliaria y consultas especializadas a la base de datos</p>
+            </div>
+            <a th:href="@{/}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al Inicio
+            </a>
+        </div>
+
+        <!-- Navigation Tabs / Submenu -->
+        <div class="card shadow border-0 mb-4">
+            <div class="card-header bg-dark text-white py-2">
+                <ul class="nav nav-pills card-header-pills" id="reportesTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link text-white" th:classappend="${tipoActual == 'mas-buscadas'} ? 'active bg-primary' : ''"
+                           id="buscadas-tab" th:href="@{/reportes(tipo='mas-buscadas')}" role="tab">
+                            <i class="bi bi-fire me-1 text-warning"></i>Propiedades Más Buscadas
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link text-white" th:classappend="${tipoActual == 'vendidas-rapido'} ? 'active bg-primary' : ''"
+                           id="rapidas-tab" th:href="@{/reportes(tipo='vendidas-rapido')}" role="tab">
+                            <i class="bi bi-lightning-charge-fill me-1 text-info"></i>Vendidas Más Rápido
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link text-white" th:classappend="${tipoActual == 'mas-tiempo'} ? 'active bg-primary' : ''"
+                           id="tiempo-tab" th:href="@{/reportes(tipo='mas-tiempo')}" role="tab">
+                            <i class="bi bi-clock-history me-1 text-danger"></i>Más Tiempo en Base de Datos
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link text-white" th:classappend="${tipoActual == 'renta'} ? 'active bg-primary' : ''"
+                           id="renta-tab" th:href="@{/reportes(tipo='renta')}" role="tab">
+                            <i class="bi bi-key-fill me-1 text-success"></i>Más Buscadas en Renta
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT -->
+
+        <!-- 1. MÁS BUSCADAS -->
+        <div th:if="${tipoActual == 'mas-buscadas' or tipoActual == null}">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-semibold">
+                        <i class="bi bi-fire me-2"></i>Reporte: Propiedades y Categorías Más Buscadas
+                    </h5>
+                    <span class="badge bg-light text-dark fs-6" th:text="${masBuscadas != null ? masBuscadas.size() : 0} + ' categorías'">0 categorías</span>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        Consolida el interés de los usuarios por tipo de propiedad, calculando los rangos promedio de presupuesto solicitados y el inventario disponible.
+                    </p>
+
+                    <div class="row g-4">
+                        <div class="col-12" th:each="item, stat : ${masBuscadas}">
+                            <div class="card border border-primary-subtle shadow-sm">
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-primary fs-6" th:text="'#' + ${stat.count}">#1</span>
+                                        <h5 class="mb-0 text-capitalize fw-bold text-primary" th:text="${item.tipoPropiedad}">Casa</h5>
+                                    </div>
+                                    <span class="badge bg-warning text-dark fs-6">
+                                        <i class="bi bi-search me-1"></i><strong th:text="${item.totalBusquedas}">2</strong> búsquedas registradas
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3 text-center">
+                                        <div class="col-md-6 border-end">
+                                            <small class="text-muted d-block">Precio Mínimo Promedio Solicitado</small>
+                                            <span class="h5 text-success fw-bold"
+                                                  th:text="'$' + ${#numbers.formatDecimal(item.precioMinPromedio, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">Precio Máximo Promedio Solicitado</small>
+                                            <span class="h5 text-success fw-bold"
+                                                  th:text="'$' + ${#numbers.formatDecimal(item.precioMaxPromedio, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                                        </div>
+                                    </div>
+
+                                    <h6 class="fw-bold text-secondary mb-2"><i class="bi bi-houses me-1"></i>Propiedades Disponibles de este Tipo:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover align-middle mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Título</th>
+                                                    <th>Ubicación</th>
+                                                    <th>Precio de Lista</th>
+                                                    <th>Propietario</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:if="${item.propiedadesDisponibles == null or item.propiedadesDisponibles.empty}">
+                                                    <td colspan="5" class="text-center text-muted py-2">No hay propiedades registradas de este tipo actualmente.</td>
+                                                </tr>
+                                                <tr th:each="p : ${item.propiedadesDisponibles}">
+                                                    <td class="fw-bold" th:text="${p.propiedadId}">1</td>
+                                                    <td th:text="${p.titulo}">Título</td>
+                                                    <td><i class="bi bi-geo-alt-fill text-danger me-1"></i><span th:text="${p.ubicacion}">Ubicación</span></td>
+                                                    <td class="fw-bold text-success"
+                                                        th:text="'$' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                                                    <td th:text="${p.usuario != null ? p.usuario.nombre : 'Sin asignar'}">Propietario</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. VENDIDAS MÁS RÁPIDO -->
+        <div th:if="${tipoActual == 'vendidas-rapido'}">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-info text-dark py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-semibold">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Reporte: Propiedades Vendidas Más Rápido y con Mejor Negociación
+                    </h5>
+                    <span class="badge bg-dark text-white fs-6" th:text="${vendidasRapido != null ? vendidasRapido.size() : 0} + ' transacciones'">0 transacciones</span>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        Muestra el histórico de compras/ventas exitosas ordenadas por menor margen de descuento (cierre de venta más rápido y directo al precio de oferta).
+                    </p>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th># Transacción</th>
+                                    <th>Propiedad</th>
+                                    <th>Comprador</th>
+                                    <th>Precio de Lista</th>
+                                    <th>Precio Final Vendido</th>
+                                    <th>Diferencia Negociada</th>
+                                    <th>Efectividad de Venta</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${vendidasRapido == null or vendidasRapido.empty}">
+                                    <td colspan="7" class="text-center py-4 text-muted">No se han registrado transacciones aún.</td>
+                                </tr>
+                                <tr th:each="r : ${vendidasRapido}">
+                                    <td class="fw-bold text-center" th:text="${r.transaccionId}">1</td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${r.propiedad != null ? r.propiedad.titulo : 'N/A'}">Casa moderna</div>
+                                        <small class="text-muted" th:text="${r.propiedad != null ? r.propiedad.tipo + ' - ' + r.propiedad.ubicacion : ''}">casa - Guadalajara</small>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-person-circle text-primary me-1"></i>
+                                        <span th:text="${r.comprador != null ? r.comprador.nombre : 'N/A'}">Comprador</span>
+                                    </td>
+                                    <td class="fw-bold text-secondary"
+                                        th:text="'$' + ${#numbers.formatDecimal(r.precioOriginal, 1, 'COMMA', 2, 'POINT')}">$2,500,000.00</td>
+                                    <td class="fw-bold text-success"
+                                        th:text="'$' + ${#numbers.formatDecimal(r.precioFinal, 1, 'COMMA', 2, 'POINT')}">$2,450,000.00</td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark"
+                                              th:text="'- $' + ${#numbers.formatDecimal(r.diferenciaPrecio, 1, 'COMMA', 2, 'POINT')}">-$50,000.00</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success"
+                                              th:text="${#numbers.formatDecimal(100.0 - r.porcentajeNegociado, 1, 2) + '% del precio'}">98.00%</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MÁS TIEMPO EN LA BASE DE DATOS -->
+        <div th:if="${tipoActual == 'mas-tiempo'}">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-danger text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-semibold">
+                        <i class="bi bi-clock-history me-2"></i>Reporte: Propiedades con Más Tiempo en la Base de Datos
+                    </h5>
+                    <span class="badge bg-light text-dark fs-6" th:text="${masTiempo != null ? masTiempo.size() : 0} + ' propiedades'">0 propiedades</span>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        Lista las propiedades priorizando aquellas que aún no han concretado una venta y llevan más tiempo registradas en el catálogo.
+                    </p>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Propiedad</th>
+                                    <th>Tipo</th>
+                                    <th>Ubicación</th>
+                                    <th>Precio</th>
+                                    <th>Estado Actual</th>
+                                    <th>Permanencia Estimada</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${masTiempo == null or masTiempo.empty}">
+                                    <td colspan="7" class="text-center py-4 text-muted">No hay propiedades registradas.</td>
+                                </tr>
+                                <tr th:each="r : ${masTiempo}">
+                                    <td class="fw-bold" th:text="${r.propiedad != null ? r.propiedad.propiedadId : 0}">1</td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${r.propiedad != null ? r.propiedad.titulo : 'N/A'}">Local comercial</div>
+                                        <small class="text-muted" th:text="${r.propiedad != null ? r.propiedad.descripcion : ''}">Descripción</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary text-capitalize" th:text="${r.propiedad != null ? r.propiedad.tipo : 'N/A'}">local</span>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                        <span th:text="${r.propiedad != null ? r.propiedad.ubicacion : 'N/A'}">León</span>
+                                    </td>
+                                    <td class="fw-bold text-success"
+                                        th:text="'$' + ${#numbers.formatDecimal(r.propiedad != null ? r.propiedad.precio : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${r.estado.startsWith('Disponible')} ? 'bg-danger' : 'bg-success'"
+                                              th:text="${r.estado}">Disponible</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-dark" th:text="${r.diasAproximadosEnMercado} + ' días en catálogo'">60 días</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. QUE MÁS BUSQUEN EN RENTA -->
+        <div th:if="${tipoActual == 'renta'}">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-semibold">
+                        <i class="bi bi-key-fill me-2"></i>Reporte: Propiedades y Categorías Más Buscadas en Renta
+                    </h5>
+                    <span class="badge bg-light text-dark fs-6" th:text="${masRenta != null ? masRenta.size() : 0} + ' categorías'">0 categorías</span>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        Analiza la demanda de alquiler y arrendamiento para departamentos, oficinas, locales y casas según las búsquedas y criterios de los clientes.
+                    </p>
+
+                    <div class="row g-4">
+                        <div class="col-md-6" th:each="r : ${masRenta}">
+                            <div class="card border border-success-subtle shadow-sm h-100">
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 text-capitalize fw-bold text-success">
+                                        <i class="bi bi-building me-2"></i><span th:text="${r.tipoPropiedad}">Departamento</span>
+                                    </h5>
+                                    <span class="badge bg-success fs-6" th:text="${r.cantidadBusquedas} + ' búsquedas de interesados'">1 búsqueda</span>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-secondary mb-2"><i class="bi bi-person-lines-fill me-1"></i>Búsquedas de clientes registradas:</h6>
+                                    <ul class="list-group list-group-flush mb-3" th:if="${r.busquedasRegistradas != null and !r.busquedasRegistradas.empty}">
+                                        <li class="list-group-item px-0 py-2" th:each="b : ${r.busquedasRegistradas}">
+                                            <div class="d-flex justify-content-between">
+                                                <span class="fw-semibold" th:text="${b.usuario != null ? b.usuario.nombre : 'Interesado'}">Usuario</span>
+                                                <span class="text-success fw-bold"
+                                                      th:text="'$' + ${#numbers.formatDecimal(b.precioMin, 1, 'COMMA', 0, 'POINT')} + ' - $' + ${#numbers.formatDecimal(b.precioMax, 1, 'COMMA', 0, 'POINT')}">$1M - $2M</span>
+                                            </div>
+                                            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i><span th:text="${b.ubicacion}">Ubicación</span></small>
+                                        </li>
+                                    </ul>
+                                    <div th:if="${r.busquedasRegistradas == null or r.busquedasRegistradas.empty}" class="text-muted small mb-3">
+                                        Sin solicitudes activas para este tipo.
+                                    </div>
+
+                                    <h6 class="fw-bold text-secondary mb-2"><i class="bi bi-check2-circle me-1"></i>Inmuebles sugeridos para renta:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover align-middle mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Título</th>
+                                                    <th>Ubicación</th>
+                                                    <th>Precio</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:if="${r.propiedadesSugeridas == null or r.propiedadesSugeridas.empty}">
+                                                    <td colspan="3" class="text-center text-muted small py-2">No hay inmuebles disponibles para este tipo.</td>
+                                                </tr>
+                                                <tr th:each="p : ${r.propiedadesSugeridas}">
+                                                    <td class="fw-semibold" th:text="${p.titulo}">Título</td>
+                                                    <td class="small" th:text="${p.ubicacion}">Ubicación</td>
+                                                    <td class="fw-bold text-success small"
+                                                        th:text="'$' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{plantillas/plantilla::footer}"></footer>
+</body>
+</html>

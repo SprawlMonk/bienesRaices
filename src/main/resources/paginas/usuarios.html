@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      lang="es">
+<head th:replace="~{plantillas/plantilla:: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+<header th:replace="~{plantillas/plantilla:: header}"></header>
+
+<main class="flex-grow-1 py-4">
+    <div class="container">
+        <!-- Page Title -->
+        <div class="d-flex justify-content-between align-items-center mb-4 text-white">
+            <h2 class="fw-bold"><i class="bi bi-people-fill me-2"></i>Gestión de Usuarios</h2>
+            <a th:if="${modoEdicion}" th:href="@{/usuarios}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-person-plus me-1"></i>Nuevo Usuario
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${mensajeExito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${mensajeError}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Form Card (Create / Edit) -->
+            <div class="col-lg-4 col-md-12">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="card-title mb-0 fw-semibold">
+                            <i th:class="${modoEdicion} ? 'bi bi-pencil-square me-2' : 'bi bi-person-plus-fill me-2'"></i>
+                            <span th:text="${modoEdicion} ? 'Editar Usuario' : 'Nuevo Usuario'">Nuevo Usuario</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
+                            <input type="hidden" th:field="*{usuarioId}" />
+
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label fw-semibold">Nombre:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" id="nombre" th:field="*{nombre}"
+                                           th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                                           placeholder="Ingrese el nombre completo" required>
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold">Correo Electrónico:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" th:field="*{email}"
+                                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                           placeholder="ejemplo@correo.com" required>
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-semibold">Contraseña:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" th:field="*{password}"
+                                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
+                                           placeholder="Ingrese una contraseña" required>
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                <a th:if="${modoEdicion}" th:href="@{/usuarios}" class="btn btn-secondary me-md-2">
+                                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <span th:text="${modoEdicion} ? 'Actualizar' : 'Guardar'">Guardar</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card (List) -->
+            <div class="col-lg-8 col-md-12">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 fw-semibold">
+                            <i class="bi bi-table me-2"></i>Lista de Usuarios
+                        </h5>
+                        <span class="badge bg-primary fs-6" th:text="${usuarios != null ? usuarios.size() : 0} + ' usuarios'">0 usuarios</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Search Form -->
+                        <form th:action="@{/usuarios}" method="get" class="row g-2 mb-3">
+                            <div class="col-sm-8">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" name="buscar" th:value="${buscar}" class="form-control" placeholder="Buscar por nombre...">
+                                </div>
+                            </div>
+                            <div class="col-sm-4 d-flex gap-2">
+                                <button type="submit" class="btn btn-outline-primary flex-grow-1">
+                                    <i class="bi bi-search me-1"></i>Buscar
+                                </button>
+                                <a th:if="${buscar != null and !buscar.isEmpty()}" th:href="@{/usuarios}" class="btn btn-outline-secondary" title="Limpiar búsqueda">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </a>
+                            </div>
+                        </form>
+
+                        <!-- Users Table -->
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col" style="width: 10%;">ID</th>
+                                        <th scope="col" style="width: 35%;">Nombre</th>
+                                        <th scope="col" style="width: 35%;">Correo</th>
+                                        <th scope="col" class="text-center" style="width: 20%;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="u : ${usuarios}">
+                                        <td class="fw-bold" th:text="${u.usuarioId}">1</td>
+                                        <td>
+                                            <i class="bi bi-person-circle text-secondary me-2"></i>
+                                            <span th:text="${u.nombre}">Juan Perez</span>
+                                        </td>
+                                        <td th:text="${u.email}">juan@email.com</td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a th:href="@{/usuarios/editar/{id}(id=${u.usuarioId})}"
+                                                   class="btn btn-warning text-dark" title="Editar">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                                <a th:href="@{/usuarios/eliminar/{id}(id=${u.usuarioId})}"
+                                                   class="btn btn-danger" title="Eliminar"
+                                                   onclick="return confirm('¿Está seguro de que desea eliminar a este usuario?');">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${usuarios == null or #lists.isEmpty(usuarios)}">
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No se encontraron usuarios registrados.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{plantillas/plantilla::footer}"></footer>
+<script th:src="@{/bootstrap/js/bootstrap.bundle.min.js}" src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
