@@ -120,7 +120,7 @@ public class CompraController {
         return "redirect:/compra";
     }
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminarCompra(@PathVariable("id") Integer id,
                                  RedirectAttributes redirectAttributes) {
         log.info("Solicitud para eliminar transacción de compra con ID: {}", id);

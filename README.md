@@ -11,7 +11,7 @@ Sistema integral de gestión de bienes raíces desarrollado en **Java 17** y **S
 - **Seguridad & Tokens:** JJWT (`io.jsonwebtoken` 0.12.6), Spring Security Crypto (BCrypt)
 - **Motor de Plantillas:** Thymeleaf
 - **Estilos & UI:** Bootstrap 5, Iconos SVG y temas CSS personalizados
-- **Bases de Datos:** MySQL Connector / H2 Database (entornos de pruebas y desarrollo)
+- **Bases de Datos:** MariaDB / H2 (solo en las pruebas)
 - **Productividad:** Project Lombok, Spring Boot DevTools
 - **Pruebas:** JUnit 5, Mockito, Spring Security Test, Spring Boot Test (MockMvc)
 
@@ -50,7 +50,7 @@ graph TD
 
     subgraph Capa de Persistencia
         Services --> Repositories[Repositorios Spring Data JPA]
-        Repositories --> DB[(Base de Datos MySQL / H2)]
+        Repositories --> DB[(MariaDB)]
     end
 ```
 
@@ -199,20 +199,20 @@ erDiagram
 
 | Método | Endpoint | Roles Requeridos | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/venta` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Lista las propiedades activas con soporte para filtro `?buscar=`. |
-| `GET` | `/venta/nuevo` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Redirige al formulario de alta de propiedad. |
-| `GET` | `/venta/editar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Carga los datos de una propiedad para su edición. |
-| `POST` | `/venta/guardar` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Crea o actualiza una propiedad validando los campos (`PropiedadDTO`). |
-| `GET` | `/venta/eliminar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Elimina una propiedad del catálogo. |
+| `GET` | `/venta` | `USER`, `ADMIN`, `VENDEDOR` | Lista las propiedades activas con soporte para filtro `?buscar=`. |
+| `GET` | `/venta/nuevo` | `USER`, `ADMIN`, `VENDEDOR` | Redirige al formulario de alta de propiedad. |
+| `GET` | `/venta/editar/{id}` | `USER`, `ADMIN`, `VENDEDOR` | Carga los datos de una propiedad para su edición. |
+| `POST` | `/venta/guardar` | `USER`, `ADMIN`, `VENDEDOR` | Crea o actualiza una propiedad validando los campos (`PropiedadDTO`). |
+| `POST` | `/venta/eliminar/{id}` | `USER`, `ADMIN`, `VENDEDOR` | Elimina una propiedad del catálogo. |
 
 ### 4. Módulo de Transacciones / Compras (`/compra`)
 
 | Método | Endpoint | Roles Requeridos | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/compra` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Lista las transacciones con soporte de filtro `?buscar=`. |
-| `GET` | `/compra/editar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Carga el formulario con los datos de una transacción existente. |
-| `POST` | `/compra/guardar` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Registra o actualiza una transacción (`TransaccionDTO`). |
-| `GET` | `/compra/eliminar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Elimina un registro de transacción. |
+| `GET` | `/compra` | `USER`, `ADMIN`, `VENDEDOR` | Lista las transacciones con soporte de filtro `?buscar=`. |
+| `GET` | `/compra/editar/{id}` | `USER`, `ADMIN`, `VENDEDOR` | Carga el formulario con los datos de una transacción existente. |
+| `POST` | `/compra/guardar` | `USER`, `ADMIN`, `VENDEDOR` | Registra o actualiza una transacción (`TransaccionDTO`). |
+| `POST` | `/compra/eliminar/{id}` | `USER`, `ADMIN`, `VENDEDOR` | Elimina un registro de transacción. |
 
 ### 5. Módulo de Criterios de Búsqueda (`/busqueda`)
 
@@ -221,7 +221,7 @@ erDiagram
 | `GET` | `/busqueda` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Lista las búsquedas y prospectos con filtro `?buscar=`. |
 | `GET` | `/busqueda/editar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Carga el formulario para editar un criterio de búsqueda. |
 | `POST` | `/busqueda/guardar` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Guarda o actualiza un criterio de búsqueda (`BusquedaDTO`). |
-| `GET` | `/busqueda/eliminar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Elimina un criterio de búsqueda registrado. |
+| `POST` | `/busqueda/eliminar/{id}` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Elimina un criterio de búsqueda registrado. |
 
 ### 6. Módulo de Usuarios (`/usuarios`)
 
@@ -230,13 +230,13 @@ erDiagram
 | `GET` | `/usuarios` | `ROLE_ADMIN` | Lista los usuarios del sistema. |
 | `GET` | `/usuarios/editar/{id}` | `ROLE_ADMIN` | Carga los datos de un usuario para su modificación. |
 | `POST` | `/usuarios/guardar` | `ROLE_ADMIN` | Crea o edita un usuario con encriptación de contraseña (`UsuarioDTO`). |
-| `GET` | `/usuarios/eliminar/{id}` | `ROLE_ADMIN` | Elimina un usuario del sistema. |
+| `POST` | `/usuarios/eliminar/{id}` | `ROLE_ADMIN` | Elimina un usuario del sistema. |
 
 ### 7. Módulo de Reportes Analíticos (`/reportes`)
 
 | Método | Endpoint | Roles Requeridos | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/reportes` | `USER`, `ADMIN`, `COMPRADOR`, `VENDEDOR` | Renderiza los 4 reportes estratégicos inmobiliarios del sistema. |
+| `GET` | `/reportes` | `USER`, `ADMIN`, `VENDEDOR` | Renderiza los 4 reportes estratégicos inmobiliarios del sistema. |
 
 ---
 
@@ -246,14 +246,14 @@ erDiagram
 
 - **Java Development Kit (JDK):** Versión 17 o superior.
 - **Maven:** Versión 3.8+ (incluido wrapper `./mvnw`).
-- **MySQL Server (Opcional para producción):** Puerto 3306.
+- **MariaDB:** puerto 3306.
 
 ### Configuración de Propiedades (`application.yml`)
 
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/bienes_raices?useSSL=false&serverTimezone=UTC
+    url: jdbc:mariadb://localhost:3306/real_state
     username: root
     password: tu_password
   jpa:
@@ -262,7 +262,7 @@ spring:
     show-sql: false
 
 jwt:
-  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  secret: ${JWT_SECRET:}                # openssl rand -base64 32
   access-token-expiration: 900000       # 15 minutos en ms
   refresh-token-expiration: 604800000   # 7 días en ms
   access-cookie-name: ACCESS_TOKEN
@@ -280,20 +280,22 @@ jwt:
 
 2. **Iniciar la aplicación:**
    ```bash
+   export DB_USERNAME=... DB_PASSWORD=...
+   export JWT_SECRET=$(openssl rand -base64 32)
+   export DEFAULT_USER_PASSWORD=...
    ./mvnw spring-boot:run
    ```
 
 3. **Acceder a la aplicación:**
    - URL Web: `http://localhost:8080/`
-   - Credenciales de prueba por defecto:
-     - **Usuario:** `user` o `admin`
-     - **Contraseña:** `password`
+   - Administrador inicial: usuario `user`, con la contraseña que definas en `DEFAULT_USER_PASSWORD`. Sin esa variable no existe.
+   - Cuentas de prueba: con `DEMO_USERS=true` se crean `vendedor` y `comprador` (contraseña `password123`). No la actives en un servidor público.
 
 ---
 
 ## 🧪 Suite de Pruebas Automatizadas
 
-El proyecto incluye una batería exhaustiva de **67 pruebas unitarias y de integración** que validan la seguridad, persistencia, reglas de negocio y controladores:
+El proyecto incluye pruebas unitarias y de integración de seguridad, reglas de negocio y control de acceso:
 
 ### Ejecutar todas las pruebas
 
@@ -308,5 +310,5 @@ El proyecto incluye una batería exhaustiva de **67 pruebas unitarias y de integ
 - `CookieServiceTest`: Creación, configuración de atributos de seguridad (`HttpOnly`, `SameSite`, expiración) y extracción desde headers/cookies.
 - `CustomPasswordEncoderTest`: Compatibilidad y verificación con BCrypt, `{noop}`, `{bcrypt}` y texto plano.
 - `AuthIntegrationTest`: Suite de integración completa que prueba login vía formulario, login REST JSON, acceso autorizado/no autorizado a recursos protegidos, renovación de tokens mediante `/auth/refresh` y revocación en `/auth/logout`.
-- `PropiedadServiceTest`, `UsuarioServiceTest`, `TransaccionServiceTest`, `ReporteServiceTest`: Cobertura completa de la lógica de negocio y cálculos de reportes analíticos.
-- `*ControllerTest` y `*RepositoryTest`: Pruebas de integración de la capa web MVC y persistencia Spring Data JPA.
+- `PropiedadServiceTest`, `UsuarioServiceTest`, `TransaccionServiceTest`, `ReporteServiceTest`: Lógica de negocio y cálculos de los reportes.
+- `UserRoleAuthorizationTest`: Acceso permitido y denegado por rol.

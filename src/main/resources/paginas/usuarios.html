@@ -67,7 +67,8 @@
                                     <span class="input-group-text"><i class="bi bi-lock"></i></span>
                                     <input type="password" class="form-control" id="password" th:field="*{password}"
                                            th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
-                                           placeholder="Ingrese una contraseña" required>
+                                           th:required="${!modoEdicion}"
+                                           th:placeholder="${modoEdicion} ? 'Dejar vacía para conservar la actual' : 'Ingrese una contraseña'">
                                 </div>
                                 <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
                             </div>
@@ -139,11 +140,12 @@
                                                    class="btn btn-warning text-dark" title="Editar">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </a>
-                                                <a th:href="@{/usuarios/eliminar/{id}(id=${u.usuarioId})}"
-                                                   class="btn btn-danger" title="Eliminar"
-                                                   onclick="return confirm('¿Está seguro de que desea eliminar a este usuario?');">
-                                                    <i class="bi bi-trash"></i>
-                                                </a>
+                                                <form th:action="@{/usuarios/eliminar/{id}(id=${u.usuarioId})}" method="post" class="d-inline"
+                                                      onsubmit="return confirm('¿Está seguro de que desea eliminar a este usuario?');">
+                                                    <button type="submit" class="btn btn-danger btn-sm" title="Eliminar">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>

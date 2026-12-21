@@ -116,7 +116,7 @@ public class BusquedaController {
         return "redirect:/busqueda";
     }
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminarBusqueda(@PathVariable("id") Integer id,
                                    RedirectAttributes redirectAttributes) {
         log.info("Solicitud para eliminar búsqueda con ID: {}", id);

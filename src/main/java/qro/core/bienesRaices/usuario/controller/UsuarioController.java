@@ -86,6 +86,11 @@ public class UsuarioController {
                                  BindingResult bindingResult,
                                  Model model,
                                  RedirectAttributes redirectAttributes) {
+        boolean esNuevo = usuarioDTO.getUsuarioId() == null || usuarioDTO.getUsuarioId() <= 0;
+        if (esNuevo && (usuarioDTO.getPassword() == null || usuarioDTO.getPassword().isBlank())) {
+            bindingResult.rejectValue("password", "NotBlank", "La contraseña es obligatoria");
+        }
+
         if (bindingResult.hasErrors()) {
             log.warn("Errores de validación al guardar usuario: {}", bindingResult.getAllErrors());
             model.addAttribute("usuarios", usuarioService.readAll());
@@ -112,7 +117,7 @@ public class UsuarioController {
         return "redirect:/usuarios";
     }
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminarUsuario(@PathVariable("id") Integer id,
                                   RedirectAttributes redirectAttributes) {
         log.info("Solicitud para eliminar usuario con ID: {}", id);

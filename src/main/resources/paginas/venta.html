@@ -175,11 +175,12 @@
                                                    class="btn btn-warning text-dark" title="Editar">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </a>
-                                                <a th:href="@{/venta/eliminar/{id}(id=${p.propiedadId})}"
-                                                   class="btn btn-danger" title="Eliminar"
-                                                   onclick="return confirm('¿Está seguro de que desea eliminar esta propiedad?');">
-                                                    <i class="bi bi-trash"></i>
-                                                </a>
+                                                <form th:action="@{/venta/eliminar/{id}(id=${p.propiedadId})}" method="post" class="d-inline"
+                                                      onsubmit="return confirm('¿Está seguro de que desea eliminar esta propiedad?');">
+                                                    <button type="submit" class="btn btn-danger btn-sm" title="Eliminar">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>

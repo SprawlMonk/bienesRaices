@@ -18,6 +18,6 @@ public class UsuarioDTO {
     @Email(message = "El formato del correo electrónico no es válido")
     private String email;
 
-    @NotBlank(message = "La contraseña es obligatoria")
+    /** Obligatoria al crear; al editar, vacía conserva la actual. */
     private String password;
 }

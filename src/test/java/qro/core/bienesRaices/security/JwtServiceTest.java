@@ -123,4 +123,24 @@ class JwtServiceTest {
         String token = jwtService.generateAccessToken(userDetails);
         assertFalse(jwtService.isTokenValid(token, userDetails));
     }
+
+    @Test
+    @DisplayName("El refresh token se distingue del token de acceso")
+    void testRefreshTokenSeDistingueDelAccessToken() {
+        assertTrue(jwtService.isRefreshToken(jwtService.generateRefreshToken("usuario")));
+        assertFalse(jwtService.isRefreshToken(jwtService.generateAccessToken("usuario", List.of("ROLE_USER"))));
+    }
+
+    @Test
+    @DisplayName("Sin clave configurada se genera una aleatoria")
+    void testClaveAleatoriaSinConfiguracion() {
+        JwtService sinClave = new JwtService();
+        ReflectionTestUtils.setField(sinClave, "secretKey", "");
+        ReflectionTestUtils.setField(sinClave, "accessTokenExpiration", accessTokenExpiration);
+        sinClave.inicializarClave();
+
+        String token = sinClave.generateAccessToken("usuario", List.of("ROLE_USER"));
+        assertTrue(sinClave.isTokenValid(token));
+        assertFalse(jwtService.isTokenValid(token));
+    }
 }

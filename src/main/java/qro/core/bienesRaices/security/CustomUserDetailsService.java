@@ -30,10 +30,10 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final UsuarioRolRepository usuarioRolRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${spring.security.user.name:user}")
+    @Value("${spring.security.user.name:}")
     private String defaultUsername;
 
-    @Value("${spring.security.user.password:password}")
+    @Value("${spring.security.user.password:}")
     private String defaultPassword;
 
     @Override
@@ -92,8 +92,8 @@ public class CustomUserDetailsService implements UserDetailsService {
                     .build();
         }
 
-        // Fallback para usuario por defecto configurado (para retrocompatibilidad y pruebas)
-        if (searchKey.equals(defaultUsername)) {
+        // Administrador inicial: solo existe si se definió su contraseña en la configuración
+        if (!defaultPassword.isBlank() && searchKey.equals(defaultUsername)) {
             log.info("Usuario por defecto configurado detectado: {}", defaultUsername);
             return User.builder()
                     .username(defaultUsername)

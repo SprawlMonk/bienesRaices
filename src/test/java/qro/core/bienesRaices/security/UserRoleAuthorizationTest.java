@@ -15,8 +15,10 @@ import qro.core.bienesRaices.usuario.repository.UsuarioRolRepository;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -30,6 +32,9 @@ class UserRoleAuthorizationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JwtService jwtService;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -134,5 +139,45 @@ class UserRoleAuthorizationTest {
         mockMvc.perform(get("/reportes"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/error/403"));
+    }
+
+    @Test
+    @WithMockUser(username = "vendedor", roles = {"VENDEDOR"})
+    @DisplayName("Eliminar: rechaza GET y exige token CSRF en POST")
+    void testEliminarExigePostConCsrf() throws Exception {
+        mockMvc.perform(get("/venta/eliminar/1"))
+                .andExpect(status().isMethodNotAllowed());
+
+        mockMvc.perform(post("/venta/eliminar/1"))
+                .andExpect(redirectedUrl("/error/403"));
+
+        mockMvc.perform(post("/venta/eliminar/1").with(csrf()))
+                .andExpect(redirectedUrl("/venta"));
+    }
+
+    @Test
+    @DisplayName("Un refresh token no autentica peticiones")
+    void testRefreshTokenNoAutentica() throws Exception {
+        mockMvc.perform(get("/venta").header("Authorization", "Bearer " + jwtService.generateRefreshToken("vendedor")))
+                .andExpect(redirectedUrl("http://localhost/login"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    @DisplayName("Editar usuario con contraseña vacía conserva la actual")
+    void testEditarUsuarioSinCambiarContrasena() throws Exception {
+        Usuario vendedor = usuarioRepository.findByNombre("vendedor").orElseThrow();
+        String original = vendedor.getPassword();
+
+        mockMvc.perform(post("/usuarios/guardar").with(csrf())
+                        .param("usuarioId", vendedor.getUsuarioId().toString())
+                        .param("nombre", "vendedor")
+                        .param("email", "nuevo@email.com")
+                        .param("password", ""))
+                .andExpect(redirectedUrl("/usuarios"));
+
+        Usuario editado = usuarioRepository.findByNombre("vendedor").orElseThrow();
+        assertEquals("nuevo@email.com", editado.getEmail());
+        assertEquals(original, editado.getPassword());
     }
 }
