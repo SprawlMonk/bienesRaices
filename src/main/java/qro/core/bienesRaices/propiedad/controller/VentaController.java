@@ -117,7 +117,7 @@ public class VentaController {
         return "redirect:/venta";
     }
 
-    @GetMapping("/eliminar/{id}")
+    @PostMapping("/eliminar/{id}")
     public String eliminarPropiedad(@PathVariable("id") Integer id,
                                     RedirectAttributes redirectAttributes) {
         log.info("Solicitud para eliminar propiedad con ID: {}", id);

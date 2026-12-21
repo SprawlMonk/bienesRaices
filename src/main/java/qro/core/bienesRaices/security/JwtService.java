@@ -1,5 +1,7 @@
 package qro.core.bienesRaices.security;
 
+import java.security.SecureRandom;
+import jakarta.annotation.PostConstruct;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -21,7 +23,10 @@ import java.util.stream.Collectors;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}")
+    private static final String TOKEN_TYPE_CLAIM = "type";
+    private static final String REFRESH_TYPE = "refresh";
+
+    @Value("${jwt.secret:}")
     private String secretKey;
 
     @Value("${jwt.access-token-expiration:900000}")
@@ -29,6 +34,17 @@ public class JwtService {
 
     @Value("${jwt.refresh-token-expiration:604800000}")
     private long refreshTokenExpiration;
+
+    /** Sin JWT_SECRET se usa una clave aleatoria: los tokens dejan de valer al reiniciar. */
+    @PostConstruct
+    void inicializarClave() {
+        if (secretKey == null || secretKey.isBlank()) {
+            byte[] clave = new byte[32];
+            new SecureRandom().nextBytes(clave);
+            secretKey = Base64.getEncoder().encodeToString(clave);
+            log.warn("JWT_SECRET no está definido; se generó una clave temporal para esta ejecución");
+        }
+    }
 
     public String generateAccessToken(UserDetails userDetails) {
         Map<String, Object> extraClaims = new HashMap<>();
@@ -52,7 +68,9 @@ public class JwtService {
 
     public String generateRefreshToken(String username) {
         log.debug("Generando Refresh Token para el usuario: {}", username);
-        return buildToken(new HashMap<>(), username, refreshTokenExpiration);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(TOKEN_TYPE_CLAIM, REFRESH_TYPE);
+        return buildToken(claims, username, refreshTokenExpiration);
     }
 
     private String buildToken(Map<String, Object> extraClaims, String subject, long expiration) {
@@ -64,6 +82,11 @@ public class JwtService {
                 .expiration(new Date(now + expiration))
                 .signWith(getSigningKey())
                 .compact();
+    }
+
+    /** Los refresh tokens solo sirven para renovar la sesión, no para autenticar peticiones. */
+    public boolean isRefreshToken(String token) {
+        return REFRESH_TYPE.equals(extractClaim(token, c -> c.get(TOKEN_TYPE_CLAIM, String.class)));
     }
 
     public String extractUsername(String token) {

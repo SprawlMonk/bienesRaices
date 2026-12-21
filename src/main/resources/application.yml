@@ -39,16 +39,20 @@ spring:
     mode: HTML
     encoding: UTF-8
 
-  # Credenciales por defecto para fallback
+  # Administrador inicial; queda deshabilitado mientras no se defina DEFAULT_USER_PASSWORD
   security:
     user:
       name: ${DEFAULT_USER_NAME:user}
-      password: ${DEFAULT_USER_PASSWORD:password}
+      password: ${DEFAULT_USER_PASSWORD:}
+
+# Crea las cuentas de prueba "vendedor" y "comprador" (contraseña password123)
+app:
+  demo-users: ${DEMO_USERS:false}
 
 # Configuración JWT y Cookies
 jwt:
-  # Clave secreta configurable por variable de entorno (mínimo 256 bits para HMAC-SHA256)
-  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  # Mínimo 256 bits para HMAC-SHA256. Si falta, se genera una clave temporal en cada arranque
+  secret: ${JWT_SECRET:}
   access-token-expiration: ${JWT_ACCESS_EXPIRATION:900000}        # 15 minutos (en milisegundos)
   refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800000}   # 7 días (en milisegundos)
   access-cookie-name: ${JWT_ACCESS_COOKIE:ACCESS_TOKEN}

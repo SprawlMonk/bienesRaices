@@ -2,6 +2,7 @@ package qro.core.bienesRaices.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,9 @@ public class DataInitializer implements CommandLineRunner {
     private final UsuarioRolRepository usuarioRolRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${app.demo-users:false}")
+    private boolean crearUsuariosDemo;
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -34,8 +38,11 @@ public class DataInitializer implements CommandLineRunner {
         Rol rolComprador = asegurarRol("comprador");
         asegurarRol("admin");
 
-        asegurarUsuario("vendedor", "vendedor@email.com", "password123", rolVendedor);
-        asegurarUsuario("comprador", "comprador@email.com", "password123", rolComprador);
+        // Cuentas con contraseña conocida: solo para desarrollo y pruebas
+        if (crearUsuariosDemo) {
+            asegurarUsuario("vendedor", "vendedor@email.com", "password123", rolVendedor);
+            asegurarUsuario("comprador", "comprador@email.com", "password123", rolComprador);
+        }
 
         log.info("Verificación de roles y usuarios completada con éxito.");
     }
